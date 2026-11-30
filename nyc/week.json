@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-23T06:29:39-05:00",
+ "generated": "2026-11-30T06:35:02-05:00",
  "timezone": "America/New_York",
  "boroughs": [
   "Manhattan",
@@ -8,12 +8,12 @@
  ],
  "days": [
   {
-   "date": "2026-11-23",
+   "date": "2026-11-30",
    "events": [
     {
      "title": "Project Street Beat - Keith Haring Foundation Mobile Health Center Community Event",
-     "venue": "364 Knickerbocker Avenue between Stockholm Street and Stanhope Street",
-     "borough": "Brooklyn",
+     "venue": "Saint Nicholas Avenue between West 180th Street and West 181st Street",
+     "borough": "Manhattan",
      "time": "6:30am–6pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
@@ -31,65 +31,49 @@
      ]
     },
     {
-     "title": "Canada Goose line queue",
-     "venue": "East 54th Street between 5th Avenue and Madison Avenue",
+     "title": "Thanksgiving Parade Agency Bleacher BOH",
+     "venue": "Central Park",
+     "address": "Merchants' Gate",
      "borough": "Manhattan",
-     "time": "11am–1pm",
+     "lat": 40.7672,
+     "lon": -73.9713,
+     "time": "8am–11pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "parades"
+      "outdoors",
+      "holiday",
+      "special"
      ]
     },
     {
-     "title": "Le Carrousel Extravaganza",
-     "venue": "Le Carrousel @Bryant Park",
-     "borough": "Manhattan",
-     "lat": 40.7533,
-     "lon": -73.984,
-     "time": "11am–12pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/23/le-carrousel-extravaganza",
+     "title": "Cortelyou Road Tree Lighting Ceremony and Mixer",
+     "venue": "Lt. Federico Narvaez Tot Lot",
+     "address": "Lt. Federico Navaez Tot Lot",
+     "borough": "Brooklyn",
+     "time": "10am–8pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "outdoors"
+      "outdoors",
+      "holiday"
      ]
     },
     {
-     "title": "Belev Echad Dinner",
-     "venue": "Wall Street between William Street and Hanover Street",
-     "borough": "Manhattan",
-     "time": "6pm",
+     "title": "Holiday Tree Lighting",
+     "venue": "Knickerbocker Plaza",
+     "address": "Knickerbocker Plaza Myrtle Avenue between Knickerbocker Avenue and Greene Avenue",
+     "borough": "Brooklyn",
+     "time": "5–6pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "parades"
-     ]
-    },
-    {
-     "title": "Saks Window Unveiling",
-     "venue": "East 49th Street between 5th Avenue and Madison Avenue",
-     "address": "5th Avenue between West 49th Street and West 50th Street",
-     "borough": "Manhattan",
-     "time": "7–7:15pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "parades"
+      "parades",
+      "holiday"
      ]
     }
    ]
   },
   {
-   "date": "2026-11-24",
+   "date": "2026-12-01",
    "events": [
-    {
-     "title": "Elmhurst Greenmarket Tuesday",
-     "venue": "41st Avenue between 80th Street and 81st Street",
-     "borough": "Queens",
-     "lat": 40.74579,
-     "lon": -73.88549,
-     "time": "8am–5pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "markets"
-     ]
-    },
     {
      "title": "Ft Washington Greenmarket Tuesday",
      "venue": "FT Washington Avenue between West 168th Street and West 169th Street",
@@ -101,22 +85,45 @@
      ]
     },
     {
-     "title": "Grass Roots Farmers Market",
-     "venue": "Jackie Robinson Park",
-     "address": "Sidewalk",
-     "borough": "Manhattan",
-     "time": "8am–5pm",
+     "title": "World AIDS Marathon",
+     "venue": "Rockaway Beach and Boardwalk",
+     "address": "Beach 73rd Street",
+     "borough": "Queens",
+     "lat": 40.59162,
+     "lon": -73.77514,
+     "time": "9am–3pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "markets",
       "outdoors"
      ]
     },
     {
-     "title": "Catholic Charities Annual Thanksgiving Distribution",
-     "venue": "Lenox Terrace Place between West 134th Street and West 135th Street",
+     "title": "30 Days till NYE Press Event",
+     "venue": "Times Square",
+     "address": "45/46 Broadway Pedestrian Plaza (Times Sq) Broadway between West 45th Street and West 46th",
      "borough": "Manhattan",
-     "time": "10am–2pm",
+     "time": "10am",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Giving Tuesday Nonprofit Awareness Event",
+     "venue": "Albee Square Plaza",
+     "address": "Albee Square Plaza Albee Square between Fulton Street and Bond Street",
+     "borough": "Brooklyn",
+     "time": "10am–3pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Ouidad Holiday",
+     "venue": "East 19th Street between 5th Avenue and Broadway",
+     "borough": "Manhattan",
+     "time": "11am–4pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades",
@@ -124,43 +131,22 @@
      ]
     },
     {
-     "title": "Fdny Turkey Trot 5K Fun Run",
-     "venue": "Crossbay Boulevard between East 1st Road and Joseph Addabbo Bridge",
-     "address": "125 Crossbay Boulevard",
-     "borough": "Queens",
-     "time": "10am–1pm",
+     "title": "Dyker Park Tree Lighting",
+     "venue": "Dyker Beach Park",
+     "address": "Playground (86th St & 14th Ave)",
+     "borough": "Brooklyn",
+     "time": "2–8pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "special"
+      "outdoors",
+      "holiday"
      ]
     },
     {
-     "title": "MCC at AM Changs Office",
-     "venue": "Fort Hamilton Parkway between Bay Ridge Avenue and 70th Street",
-     "borough": "Brooklyn",
-     "time": "10am–5pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "parades"
-     ]
-    },
-    {
-     "title": "DTBK Gets Lit 2026",
-     "venue": "Albee Square Plaza",
-     "address": "Albee Square Plaza Albee Square between Fulton Street and Bond Street",
-     "borough": "Brooklyn",
-     "time": "6–7pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "parades"
-     ]
-    },
-    {
-     "title": "Chess on Underhill Plaza",
-     "venue": "Underhill Avenue Plaza",
-     "address": "Underhill Avenue Plaza Underhill Ave between Atlantic Ave and Pacific St",
-     "borough": "Brooklyn",
-     "time": "6:30–9pm",
+     "title": "US Fund for Unicef",
+     "venue": "Broadway between Morris Street and Battery Place",
+     "borough": "Manhattan",
+     "time": "6–10pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades"
@@ -169,26 +155,16 @@
    ]
   },
   {
-   "date": "2026-11-25",
+   "date": "2026-12-02",
    "events": [
     {
-     "title": "Chanukah",
-     "venue": "147 Lee Avenue between Hewes Street and Penn Street",
-     "borough": "Brooklyn",
-     "time": null,
+     "title": "Amazon x FAO Schwarzenneger",
+     "venue": "West 28th Street between 11th Avenue and 10th Avenue",
+     "borough": "Manhattan",
+     "time": "6am–7pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades"
-     ]
-    },
-    {
-     "title": "97 Street Greenmarket Friday",
-     "venue": "West 97th Street between Columbus Avenue and Amsterdam Avenue",
-     "borough": "Manhattan",
-     "time": "6am–5pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "markets"
      ]
     },
     {
@@ -203,60 +179,23 @@
      ]
     },
     {
-     "title": "HHFM Kings County Hospital Market",
-     "venue": "Clarkson Avenue between East 37th Street and East 38th Street",
-     "borough": "Brooklyn",
-     "time": "8am–3pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "markets"
-     ]
-    },
-    {
-     "title": "Mount Sinai Greenmarket Wednesday",
-     "venue": "Madison Avenue between East 98th Street and East 99th Street",
+     "title": "Poliform Event at 112 Madison Ave",
+     "venue": "Madison Avenue between East 29th Street and East 30th Street",
      "borough": "Manhattan",
-     "lat": 40.78939,
-     "lon": -73.9526,
-     "time": "8am–5pm",
+     "time": "7am–10pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "markets"
+      "parades"
      ]
     },
     {
-     "title": "Annual Thanksgiving Day Parade 2026",
-     "venue": "68th Avenue between 80th Street and 79th Street",
-     "borough": "Queens",
-     "time": "9am–12pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "parades",
-      "holiday",
-      "special"
-     ]
-    },
-    {
-     "title": "Bro Sis Green Youth Market",
-     "venue": "Johnny Hartman Square",
+     "title": "Holidays on Madison Street Displays",
+     "venue": "Madison Avenue between East 63rd Street and East 64th Street",
      "borough": "Manhattan",
-     "time": "9am–7pm",
+     "time": "11am–11pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "markets",
-      "outdoors"
-     ]
-    },
-    {
-     "title": "Le Carrousel Extravaganza",
-     "venue": "Le Carrousel @Bryant Park",
-     "borough": "Manhattan",
-     "lat": 40.7533,
-     "lon": -73.984,
-     "time": "11am–12pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/25/le-carrousel-extravaganza",
-     "tags": [
-      "outdoors"
+      "parades"
      ]
     },
     {
@@ -270,43 +209,57 @@
      ]
     },
     {
-     "title": "Queens Community Resource and Services Fair",
-     "venue": "Manuel De Dios Unanue Triangle",
-     "borough": "Queens",
-     "time": "1–4pm",
+     "title": "Cannonball Park tree lighting",
+     "venue": "John Paul Jones Park (Cannonball Park)",
+     "borough": "Brooklyn",
+     "time": "2–8pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Winter Lights on Haven",
+     "venue": "Haven Plaza",
+     "address": "Haven Plaza Haven Ave between W 169th street and Fort Washington Ave",
+     "borough": "Manhattan",
+     "time": "4–6pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Nature Book Club",
+     "venue": "West 218th Street and Indian Road @Inwood Hill Park",
+     "borough": "Manhattan",
+     "lat": 40.87301,
+     "lon": -73.91845,
+     "time": "5–6pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/02/nature-book-club",
      "tags": [
       "outdoors"
      ]
     },
     {
-     "title": "Bobov 45 Chuppa",
-     "venue": "36th Street between 12th Avenue and 13th Avenue",
+     "title": "Christmas Tree Lighting",
+     "venue": "Human Compass Garden",
      "borough": "Brooklyn",
-     "time": "7:30–8:30pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "lat": 40.6849,
+     "lon": -74.0025,
+     "time": "5:30–6:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/02/christmas-tree-lighting",
      "tags": [
-      "parades"
+      "outdoors",
+      "holiday"
      ]
     }
    ]
   },
   {
-   "date": "2026-11-26",
+   "date": "2026-12-03",
    "events": [
-    {
-     "title": "Thanksgiving Parade Agency Bleacher BOH",
-     "venue": "Central Park",
-     "address": "Merchants' Gate",
-     "borough": "Manhattan",
-     "time": "5am–4pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "outdoors",
-      "holiday",
-      "special"
-     ]
-    },
     {
      "title": "Columbia Thursday Sunday Greenmarket",
      "venue": "Broadway between West 113th Street and West 116th Street",
@@ -317,6 +270,27 @@
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "markets"
+     ]
+    },
+    {
+     "title": "VM Publishing - Iron23 - Eater Holiday Shop",
+     "venue": "West 24th Street between 5th Avenue and 6th Avenue",
+     "borough": "Manhattan",
+     "time": "7:30am",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday"
+     ]
+    },
+    {
+     "title": "SP Global",
+     "venue": "Lexington Avenue between East 42nd Street and East 43rd Street",
+     "borough": "Manhattan",
+     "time": "8am–2pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
      ]
     },
     {
@@ -331,15 +305,25 @@
      ]
     },
     {
-     "title": "100th Annual Macys Thanksgiving Day Parade",
-     "venue": "Central Park West between West 76th Street and West 81st Street",
-     "borough": "Manhattan",
-     "time": "8:30am–12pm",
+     "title": "Cortelyou Road Tree Lighting Ceremony and Mixer",
+     "venue": "Lt. Federico Narvaez Tot Lot",
+     "address": "Lt. Federico Navaez Tot Lot",
+     "borough": "Brooklyn",
+     "time": "10am–8pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "parades",
-      "holiday",
-      "special"
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Holidays on Madison Street Displays",
+     "venue": "Madison Avenue between East 63rd Street and East 64th Street",
+     "borough": "Manhattan",
+     "time": "11am–11pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
      ]
     },
     {
@@ -349,32 +333,77 @@
      "lat": 40.70186,
      "lon": -73.7835,
      "time": "11am–12pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/26/craft-chill",
+     "source": "https://www.nycgovparks.org/events/2026/12/03/craft-chill",
      "tags": [
       "outdoors"
      ]
     },
     {
-     "title": "Thanksgiving at Pathways",
-     "venue": "West 80th Street between Broadway and West End Avenue",
-     "borough": "Manhattan",
-     "time": "1–2pm",
+     "title": "Dumbo Holiday Tree Lighting",
+     "venue": "Pearl Street Plaza",
+     "address": "Pearl Triangle (Pearl Street Plaza) Pearl Street between Water Street and Anchorage Place",
+     "borough": "Brooklyn",
+     "time": "4–7pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades",
       "holiday"
      ]
+    },
+    {
+     "title": "Christmas Tree Parade",
+     "venue": "30th Avenue between 43rd Street and 44th Street",
+     "borough": "Queens",
+     "time": "6–7pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday",
+      "special"
+     ]
+    },
+    {
+     "title": "Opening Reception: 44th Annual Wreath Interpretations at the Arsenal Gallery",
+     "venue": "Arsenal @Central Park",
+     "borough": "Manhattan",
+     "lat": 40.7672,
+     "lon": -73.9713,
+     "time": "6–8pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/03/opening-reception-44th-annual-wreath-interpretations-at-the",
+     "tags": [
+      "outdoors"
+     ]
     }
    ]
   },
   {
-   "date": "2026-11-27",
+   "date": "2026-12-04",
    "events": [
+    {
+     "title": "97 Street Greenmarket Friday",
+     "venue": "West 97th Street between Columbus Avenue and Amsterdam Avenue",
+     "borough": "Manhattan",
+     "time": "6am–5pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "markets"
+     ]
+    },
     {
      "title": "COPO Food Pantry",
      "venue": "Coney Island Avenue between Avenue H and Glenwood Road",
      "borough": "Brooklyn",
      "time": "7am–5pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Athena Club at 145 Allen St",
+     "venue": "Allen Street between Rivington Street and Delancey Street",
+     "borough": "Manhattan",
+     "time": "8am–10pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades"
@@ -391,11 +420,11 @@
      ]
     },
     {
-     "title": "2026 Maria Hernandez Park Tree Lighting",
-     "venue": "Maria Hernandez Park",
-     "address": "Lawn Area",
-     "borough": "Brooklyn",
-     "time": "9am–8pm",
+     "title": "Bowling Green Holiday Fair",
+     "venue": "Bowling Green",
+     "address": "Subway Plaza (Cobblestone)",
+     "borough": "Manhattan",
+     "time": "9am–4pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "outdoors",
@@ -403,46 +432,45 @@
      ]
     },
     {
-     "title": "south villge farmers market",
-     "venue": "Avenue of Americas between Carmine Street and West 3rd Street",
+     "title": "44th Annual Wreath Interpretations at the Arsenal Gallery",
+     "venue": "Arsenal @Central Park",
      "borough": "Manhattan",
-     "time": "9am–6pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "lat": 40.7672,
+     "lon": -73.9713,
+     "time": "9am–5pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/04/44th-annual-wreath-interpretations-at-the-arsenal-gallery",
      "tags": [
-      "markets"
+      "outdoors"
      ]
     },
     {
-     "title": "Post-Thanksgiving Day Hike: The Alley Giant",
-     "venue": "Alley Pond Adventure Course @Alley Pond Park",
-     "borough": "Queens",
-     "lat": 40.74277,
-     "lon": -73.74113,
+     "title": "Horticulture Helpers at Highland Park",
+     "venue": "Jamaica Ave and Linwood St",
+     "borough": "Brooklyn",
+     "lat": 40.68429,
+     "lon": -73.88486,
      "time": "10am–12pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/27/postthanksgiving-day-hike-the-alley-giant",
+     "source": "https://www.nycgovparks.org/events/2026/12/04/restoration-fridays-at-highland-park",
      "tags": [
-      "outdoors",
-      "holiday"
+      "outdoors"
      ]
     },
     {
-     "title": "Post-Thanksgiving Day Super Hike",
-     "venue": "Audubon Center at the Boathouse @Prospect Park",
-     "borough": "Brooklyn",
-     "lat": 40.6607,
-     "lon": -73.9654,
-     "time": "12–2pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/27/postthanksgiving-day-super-hike",
-     "tags": [
-      "outdoors",
-      "holiday"
-     ]
-    },
-    {
-     "title": "Canada Goose Beverage Cart - 5th Ave",
-     "venue": "East 54th Street between 5th Avenue and Madison Avenue",
+     "title": "Holidays on Madison Street Displays",
+     "venue": "Madison Avenue between East 63rd Street and East 64th Street",
      "borough": "Manhattan",
-     "time": "12–6pm",
+     "time": "11am–11pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "CHIPS Distribution",
+     "venue": "Kensington Plaza",
+     "address": "Kensington Plaza Church Avenue between Beverly Road and Mcdonald Avenue",
+     "borough": "Brooklyn",
+     "time": "11:30am–12:30pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades"
@@ -455,51 +483,63 @@
      "lat": 40.67294,
      "lon": -73.9846,
      "time": "12–4pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/27/old-stone-house-open-hours",
+     "source": "https://www.nycgovparks.org/events/2026/12/04/old-stone-house-open-hours",
      "tags": [
       "outdoors"
      ]
     },
     {
-     "title": "Post-Thanksgiving Day Hike: Northern Manhattan Parks Super Hike",
-     "venue": "West 218th Street and Indian Road @Inwood Hill Park",
+     "title": "Holiday Lighting",
+     "venue": "Bogardus Plaza",
+     "address": "Bogardus Plaza Hudson Street between Chambers Street and Reade Street",
      "borough": "Manhattan",
-     "lat": 40.87301,
-     "lon": -73.91845,
-     "time": "1–2:30pm",
-     "source": "https://www.nycgovparks.org/events/2026/11/27/postthanksgiving-day-hike-northern-manhattan-parks-super-hike",
+     "time": "4:30–6:30pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Holiday Lighting Event",
+     "venue": "46th Street between Queens Boulevard and Greenpoint Avenue",
+     "borough": "Queens",
+     "time": "5–7pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Karaoke Holiday Sing Along",
+     "venue": "Dance Room @Constance Baker Motley Recreation Center",
+     "borough": "Manhattan",
+     "lat": 40.75647,
+     "lon": -73.96514,
+     "time": "5–7pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/04/karaoke-holiday-sing-along",
      "tags": [
       "outdoors",
       "holiday"
      ]
     },
     {
-     "title": "Lang Qi Mei Ling Culture Event",
-     "venue": "841 58th Street",
-     "borough": "Brooklyn",
-     "time": "3–5pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "parades",
-      "special"
-     ]
-    },
-    {
-     "title": "Queens United Lions Club Holiday Festival",
-     "venue": "Josephine Caminiti Playground",
+     "title": "Tree Lighting",
+     "venue": "Veterans Grove",
+     "address": "Flag Pole",
      "borough": "Queens",
-     "time": "3–6pm",
+     "time": "7–10pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "outdoors",
-      "holiday",
-      "special"
+      "holiday"
      ]
     }
    ]
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-12-05",
    "events": [
     {
      "title": "82 Street Greenmarket Saturday",
@@ -547,22 +587,20 @@
      ]
     },
     {
+     "title": "QDR 5K/10K",
+     "venue": "Shore Boulevard between Astoria Park South and Ditmars Boulevard",
+     "borough": "Queens",
+     "time": "8–9:30am",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "special"
+     ]
+    },
+    {
      "title": "Farmers Market",
      "venue": "Richard Tucker Square",
      "borough": "Manhattan",
      "time": "8am–8pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "markets",
-      "outdoors"
-     ]
-    },
-    {
-     "title": "Grass Roots Farmers Market",
-     "venue": "Jackie Robinson Park",
-     "address": "Sidewalk",
-     "borough": "Manhattan",
-     "time": "8am–5pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "markets",
@@ -580,23 +618,15 @@
      ]
     },
     {
-     "title": "Astoria Turkey Trot",
-     "venue": "33-15 Ditmars Boulevard",
-     "borough": "Queens",
-     "time": "9am–12pm",
+     "title": "2026 Irving Square Park Tree Lighting",
+     "venue": "Irving Square Park",
+     "address": "North Lawn",
+     "borough": "Brooklyn",
+     "time": "9am–8pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "special"
-     ]
-    },
-    {
-     "title": "Methodist Flea market",
-     "venue": "35th Avenue between 82nd Street and 81st Street",
-     "borough": "Queens",
-     "time": "9am–5pm",
-     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
-     "tags": [
-      "markets"
+      "outdoors",
+      "holiday"
      ]
     },
     {
@@ -612,6 +642,36 @@
      ]
     },
     {
+     "title": "40th Annual Miracle on Madison Avenue",
+     "venue": "Madison Avenue between East 57th Street and East 58th Street",
+     "borough": "Manhattan",
+     "time": "10am–6pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "IDNYC at Lindsay Park Houses",
+     "venue": "Montrose Avenue between Union Avenue and Lorimer Street",
+     "borough": "Brooklyn",
+     "time": "10am–4pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Levis World of Fuzzy - Brooklyn",
+     "venue": "North 4th Street between Berry Street and Bedford Avenue",
+     "borough": "Brooklyn",
+     "time": "10am",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
      "title": "Smorgasburg Williamsburg",
      "venue": "Marsha P. Johnson State Park",
      "address": "90 Kent Ave",
@@ -624,11 +684,182 @@
      "note": "300}Closed for the Season"
     },
     {
-     "title": "Holiday Crafts - Music in the Plaza",
-     "venue": "Kensington Plaza",
-     "address": "Kensington Plaza Church Avenue between Beverly Road and Mcdonald Avenue",
+     "title": "Festival of Lights: Santa in the Park",
+     "venue": "Carmine Carro Community Center @Marine Park",
      "borough": "Brooklyn",
-     "time": "11:30am–5:30pm",
+     "lat": 40.60794,
+     "lon": -73.93747,
+     "time": "11am–2pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/festival-of-lights-santa-in-the-park",
+     "tags": [
+      "outdoors",
+      "special"
+     ]
+    },
+    {
+     "title": "Solferino Perfumes promotion",
+     "venue": "East 59th Street between Lexington Avenue and 3rd Avenue",
+     "borough": "Manhattan",
+     "time": "11am",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Gather Around the Campfire",
+     "venue": "Entrance - Beach 44th Street and Boardwalk @Rockaway Beach and Boardwalk",
+     "borough": "Queens",
+     "lat": 40.59162,
+     "lon": -73.77514,
+     "time": "11am–12:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/gather-around-the-campfire",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Santa Land 7th Annual Community Parade",
+     "venue": "Washington Avenue between Atlantic Avenue and Dean Street",
+     "borough": "Brooklyn",
+     "time": "12–4pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "special"
+     ]
+    },
+    {
+     "title": "Old Stone House: Open Hours",
+     "venue": "Old Stone House @Washington Park",
+     "borough": "Brooklyn",
+     "lat": 40.67294,
+     "lon": -73.9846,
+     "time": "12–4pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/old-stone-house-open-hours",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Guadalupe December 5",
+     "venue": "Avenue B between East 8th Street and East 11th Street",
+     "address": "119th Avenue B",
+     "borough": "Manhattan",
+     "time": "1–4pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Birding: Beginner Birding",
+     "venue": "Vermont Place Parking Lot @Highland Park",
+     "borough": "Queens",
+     "lat": 40.6862,
+     "lon": -73.8898,
+     "time": "1–2pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/birding-beginner-birding",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "First Saturday of Month Art Workshops: Collage Workshop",
+     "venue": "Multi-Use Room @Kissena Park",
+     "borough": "Queens",
+     "lat": 40.7491,
+     "lon": -73.8037,
+     "time": "1–3pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/first-saturday-of-month-art-workshops-collage-workshop",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Historic New York: Marcus Garvey Highlights",
+     "venue": "West 122nd Street and Mt Morris Park West @Marcus Garvey Park",
+     "borough": "Manhattan",
+     "lat": 40.80509,
+     "lon": -73.9453,
+     "time": "1–3pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/historic-new-york-marcus-garvey-highlights",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Winter Tree ID",
+     "venue": "Driggs Avenue and Lorimer Street @McCarren Park",
+     "borough": "Brooklyn",
+     "lat": 40.72164,
+     "lon": -73.95062,
+     "time": "1–2pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/winter-tree-id",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Nature's Workshop: Natural Dyes",
+     "venue": "Suydam Street & Irving Avenue @Maria Hernandez Park",
+     "borough": "Brooklyn",
+     "lat": 40.70349,
+     "lon": -73.92245,
+     "time": "1–2pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/natures-workshop-natural-dyes",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Community Event",
+     "venue": "Nassau Avenue between Dobbin Street and Guernsey Street",
+     "borough": "Brooklyn",
+     "time": "2–5pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Roasted Chestnuts Sampling at the Chobani Cafe",
+     "venue": "West Broadway between Prince Street and Spring Street",
+     "borough": "Manhattan",
+     "time": "2–3pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Virgen De Juquila",
+     "venue": "Jefferson Street between Central Avenue and Irving Avenue",
+     "address": "188 Jefferson Street",
+     "borough": "Brooklyn",
+     "time": "2–3pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Winter ID Walk",
+     "venue": "Buddy Monument @Forest Park",
+     "borough": "Queens",
+     "lat": 40.70134,
+     "lon": -73.84158,
+     "time": "2–4pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/winter-id-walk",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Annual Tree Lighting",
+     "venue": "Francis Lewis Boulevard between Merrick Boulevard and 133rd Avenue",
+     "borough": "Queens",
+     "time": "3:30–6pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades",
@@ -636,19 +867,77 @@
      ]
     },
     {
-     "title": "Little North Pole",
-     "venue": "Neponsit Avenue between Beach 144th Street and Beach 145th Street",
+     "title": "Jackson Heights Post Office Holiday Lighting",
+     "venue": "37th Avenue between 78th Street and 79th Street",
      "borough": "Queens",
-     "time": "3–8pm",
+     "time": "4–5pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "parades"
+      "parades",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Woodside Tree Lighting Event",
+     "venue": "Woodside Avenue between 57th Street and 58th Street",
+     "borough": "Queens",
+     "time": "4–9pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday"
+     ]
+    },
+    {
+     "title": "2026 WOTM Annual Holiday Tree Lighting Event",
+     "venue": "Sohncke Square",
+     "borough": "Queens",
+     "time": "4–8pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Harvest Rite Play",
+     "venue": "Saratoga Park",
+     "borough": "Brooklyn",
+     "time": "4:15–4:45pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Summer on the Hudson: Holiday on the Hudson",
+     "venue": "125th Street and Marginal Street @West Harlem Piers",
+     "borough": "Manhattan",
+     "lat": 40.81884,
+     "lon": -73.96091,
+     "time": "4:30–6pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/05/summer-on-the-hudson-holiday-on-the-hudson",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Parade on Rockaway",
+     "venue": "130th Street between Foch Boulevard and Rockaway BLVD",
+     "borough": "Queens",
+     "time": "6–8:30pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "special"
      ]
     }
    ]
   },
   {
-   "date": "2026-11-29",
+   "date": "2026-12-06",
    "events": [
     {
      "title": "Carroll Gardens Greenmarket Sunday",
@@ -723,6 +1012,20 @@
      ]
     },
     {
+     "title": "PPTC Endurance Fest",
+     "venue": "Prospect Park",
+     "address": "Lincoln Road Lawns",
+     "borough": "Brooklyn",
+     "lat": 40.65141,
+     "lon": -73.97179,
+     "time": "7am–7pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "special"
+     ]
+    },
+    {
      "title": "Old Cathedral Outdoor Market",
      "venue": "Prince Street between Mulberry Street and Mott Street",
      "borough": "Manhattan",
@@ -745,14 +1048,121 @@
      ]
     },
     {
-     "title": "Bethesda Church of God 29th Annual Parade",
-     "venue": "Flatbush Avenue between Stephens Court and Bedford Avenue",
+     "title": "Doggie Day Hike",
+     "venue": "Parkside Avenue and South Lake Drive @Prospect Park",
      "borough": "Brooklyn",
-     "time": "12–3pm",
+     "lat": 40.65141,
+     "lon": -73.97179,
+     "time": "10–11:30am",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/doggie-day-hike",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "LES Holiday Parade 2026",
+     "venue": "Grand Street between Allen Street and Orchard Street",
+     "borough": "Manhattan",
+     "time": "11am–2pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday",
+      "special"
+     ]
+    },
+    {
+     "title": "Holidays on Madison Street Displays",
+     "venue": "Madison Avenue between East 63rd Street and East 64th Street",
+     "borough": "Manhattan",
+     "time": "11am–11pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Birding: Winter Waterfowl",
+     "venue": "Entrance - Baisley Blvd. & 157th Street @Baisley Pond Park",
+     "borough": "Queens",
+     "lat": 40.67588,
+     "lon": -73.7832,
+     "time": "11am–12:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/birding-winter-waterfowl",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Old Stone House: Open Hours",
+     "venue": "Old Stone House @Washington Park",
+     "borough": "Brooklyn",
+     "lat": 40.67294,
+     "lon": -73.9846,
+     "time": "12–4pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/old-stone-house-open-hours",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "nyfac foundation annual motorcycle toy run",
+     "venue": "Forest Park",
+     "address": "Bandshell Parking Lot Forest Park between Picnic Grove 01 and p",
+     "borough": "Queens",
+     "lat": 40.70134,
+     "lon": -73.84158,
+     "time": "1–2pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "parades",
       "special"
+     ]
+    },
+    {
+     "title": "Birding: Winter Waterfowl",
+     "venue": "Entrance - 85th Street and Central Park West @Central Park",
+     "borough": "Manhattan",
+     "lat": 40.7846,
+     "lon": -73.9697,
+     "time": "1–2:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/birding-winter-waterfowl1",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Discovery Hike: Winter Wildlife",
+     "venue": "Playground @Brower Park",
+     "borough": "Brooklyn",
+     "lat": 40.67348,
+     "lon": -73.94364,
+     "time": "1–2:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/discovery-hike-winter-wildlife",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Holiday Tree Lighting",
+     "venue": "Bowne Park",
+     "address": "Lawn",
+     "borough": "Queens",
+     "time": "2–4pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Roasted Chestnuts Sampling at the Chobani Cafe",
+     "venue": "West Broadway between Prince Street and Spring Street",
+     "borough": "Manhattan",
+     "time": "2–3pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
      ]
     },
     {
@@ -766,11 +1176,85 @@
       "markets",
       "outdoors"
      ]
+    },
+    {
+     "title": "Festival of Lights: Chanukah",
+     "venue": "Salt Marsh Nature Center @Marine Park",
+     "borough": "Brooklyn",
+     "lat": 40.6047,
+     "lon": -73.9298,
+     "time": "3–4:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/festival-of-lights-chanukah",
+     "tags": [
+      "outdoors",
+      "special"
+     ]
+    },
+    {
+     "title": "Holiday Festival and",
+     "venue": "Astoria Park",
+     "address": "Great Lawn 01B North Side of Playground",
+     "borough": "Queens",
+     "lat": 40.78046,
+     "lon": -73.92074,
+     "time": "3–6pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "holiday",
+      "special"
+     ]
+    },
+    {
+     "title": "Family Holiday Celebration at The Castle in Fort Totten",
+     "venue": "Bayside Historical Society @Fort Totten Park",
+     "borough": "Queens",
+     "lat": 40.79224,
+     "lon": -73.77775,
+     "time": "3–4:30pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/06/family-holiday-celebration-at-the-castle-in-fort-totten",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Hanuka Menorah Lighting",
+     "venue": "East 75th Street between 1st Avenue and 2nd Avenue",
+     "borough": "Manhattan",
+     "time": "4:30–8pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Tompkins Square Park Christmas Tree Lighting",
+     "venue": "Tompkins Square Park",
+     "address": "Old Bandshell",
+     "borough": "Manhattan",
+     "time": "5–6pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
+      "holiday"
+     ]
+    },
+    {
+     "title": "Annual Park Avenue Tree Lighting",
+     "venue": "Park Avenue between East 91st Street and East 92nd Street",
+     "borough": "Manhattan",
+     "time": "6:20–7:15pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades",
+      "holiday"
+     ]
     }
    ]
   },
   {
-   "date": "2026-11-30",
+   "date": "2026-12-07",
    "events": [
     {
      "title": "Tienda de Pueblo",
@@ -783,11 +1267,13 @@
      ]
     },
     {
-     "title": "Cortelyou Road Tree Lighting Ceremony and Mixer",
-     "venue": "Lt. Federico Narvaez Tot Lot",
-     "address": "Lt. Federico Navaez Tot Lot",
+     "title": "2026 Maria Hernandez Park Tree Lighting",
+     "venue": "Maria Hernandez Park",
+     "address": "Lawn Area",
      "borough": "Brooklyn",
-     "time": "10am–8pm",
+     "lat": 40.70349,
+     "lon": -73.92245,
+     "time": "9am–8pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
       "outdoors",
@@ -795,14 +1281,46 @@
      ]
     },
     {
-     "title": "Holiday Tree Lighting",
-     "venue": "Knickerbocker Plaza",
-     "address": "Knickerbocker Plaza Myrtle Avenue between Knickerbocker Avenue and Greene Avenue",
-     "borough": "Brooklyn",
-     "time": "5–6pm",
+     "title": "44th Annual Wreath Interpretations at the Arsenal Gallery",
+     "venue": "Arsenal @Central Park",
+     "borough": "Manhattan",
+     "lat": 40.7672,
+     "lon": -73.9713,
+     "time": "9am–5pm",
+     "source": "https://www.nycgovparks.org/events/2026/12/07/44th-annual-wreath-interpretations-at-the-arsenal-gallery",
+     "tags": [
+      "outdoors"
+     ]
+    },
+    {
+     "title": "Holidays on Madison Street Displays",
+     "venue": "Madison Avenue between East 63rd Street and East 64th Street",
+     "borough": "Manhattan",
+     "time": "11am–11pm",
      "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
      "tags": [
-      "parades",
+      "parades"
+     ]
+    },
+    {
+     "title": "Chanukah Ice Sculpted Menorah",
+     "venue": "3rd Avenue between East 67th Street and East 66th Street",
+     "borough": "Manhattan",
+     "time": "4:30–8:30pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "parades"
+     ]
+    },
+    {
+     "title": "Annual Christmas Tree Lighting",
+     "venue": "Sutton Place Park",
+     "address": "Pig Plaza 57th",
+     "borough": "Manhattan",
+     "time": "6–7pm",
+     "source": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+     "tags": [
+      "outdoors",
       "holiday"
      ]
     }
@@ -814,8 +1332,6 @@
    "title": "Ice skating at Bank of America Winter Village",
    "venue": "Bryant Park",
    "borough": "Manhattan",
-   "lat": 40.7533,
-   "lon": -73.984,
    "time": "8am–10pm daily (to midnight Nov 19 – Jan 3)",
    "source": "https://bryantpark.org/activities/bank-of-america-winter-village-at-bryant-park",
    "tags": [
