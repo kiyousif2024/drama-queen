@@ -553,6 +553,32 @@ function billdMain() {
     Promise.resolve(go()).then(settle).catch((e) => { console.error(e); if (stale(tok)) return; pageEl().innerHTML = `<div class="wrap"><p class="empty">${e?.code === "no_copy" ? esc(e.message) : `Something went wrong: ${esc(e.message)}`}</p></div>`; });
   }
   window.addEventListener("hashchange", route);
+  // iPhone app: drag from the left edge to go back a page, as in Safari (owner, 8 Nov 2026). Done here rather
+  // than with WKWebView's own gesture, which didn't respond to Billd's in-page addresses (TestFlight 1.0 (10)).
+  // An arrow follows the finger; letting go past 70 points goes back. Not while a window is open.
+  if (APP && N.platform === "ios") {
+    let sx = 0, sy = 0, dx = 0, on = false, chip = null;
+    const EDGE = 24, GO = 70;
+    const done = () => { on = false; if (chip) { chip.style.transition = "transform .18s ease, opacity .18s ease"; chip.style.opacity = "0"; chip.style.transform = "translate(-48px, -50%)"; } };
+    document.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      on = e.touches.length === 1 && t.clientX <= EDGE && navStack.length > 1 && !document.querySelector("dialog[open]");
+      if (!on) return;
+      sx = t.clientX; sy = t.clientY; dx = 0;
+      if (!chip) { chip = document.createElement("div"); chip.className = "swipe-back"; chip.setAttribute("aria-hidden", "true"); chip.textContent = "‹"; document.body.appendChild(chip); }
+      chip.style.transition = "none"; chip.style.top = `${sy}px`; chip.style.opacity = "0"; chip.style.transform = "translate(-48px, -50%)";
+    }, { passive: true });
+    document.addEventListener("touchmove", (e) => {
+      if (!on) return;
+      const t = e.touches[0]; dx = t.clientX - sx;
+      if (Math.abs(t.clientY - sy) > Math.max(30, dx)) { done(); return; }  // a scroll, not a swipe
+      const p = Math.min(Math.max(dx, 0) / GO, 1);
+      chip.style.opacity = String(p); chip.style.transform = `translate(${-48 + Math.min(dx, GO + 20) * 0.9}px, -50%)`;
+      chip.classList.toggle("go", dx >= GO);
+    }, { passive: true });
+    document.addEventListener("touchend", () => { if (!on) return; const go = dx >= GO; done(); if (go) history.back(); });
+    document.addEventListener("touchcancel", done);
+  }
   function renderNotFound() {
     document.title = "Billd";
     pageEl().innerHTML = `<div class="wrap"><h1 class="h1" style="margin-top:40px">That page isn't on the bill.</h1><p><a class="linkbtn" href="#/">Go to the home page</a></p></div>`;
@@ -819,10 +845,17 @@ function billdMain() {
     "Asia/Singapore": [1.29, 103.85], "Australia/Sydney": [-33.87, 151.21], "Australia/Melbourne": [-37.81, 144.96],
     "Pacific/Auckland": [-36.85, 174.76], "Africa/Johannesburg": [-26.2, 28.05], "Africa/Cairo": [30.04, 31.24],
   };
+  // The city and the lookups are also kept in the app's native storage (N.prefs): iOS writes the web view's
+  // localStorage to disk lazily, so a city chosen just before the app was closed could be lost (owner, 8 Nov 2026).
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* not kept */ } },
+    set(k, v) { N.prefs.set(k, JSON.stringify(v)); },
   };
+  // the native copy, when the web view's storage came back without it: then redraw the home page's city
+  if (APP) [CITY_KEY, LOOKUPS_KEY].forEach((k) => {
+    let has = false; try { has = localStorage.getItem(k) != null; } catch (e) { /* restore */ }
+    if (!has) N.prefs.restore(k).then((v) => { if (v != null && k === CITY_KEY && works.length) refreshHomeOnstage(); });
+  });
   // how many shows are on now (or soon) in each city, its suburbs counted in (metroOf)
   function cityCounts(now) {
     const counts = {};
@@ -849,7 +882,8 @@ function billdMain() {
   // {id, by}: by "chosen" (id "" is everywhere, chosen), "located" or "tz"; null when there is no city to show
   function homeCity(counts) {
     const c = store.get(CITY_KEY, null), cid = c && typeof c.id === "string" && c.id ? metroOf(c.id) : "";  // a suburb kept from before: its city
-    if (c && typeof c.id === "string" && (cid === "" || counts[cid])) return cid ? { id: cid, by: c.by === "located" ? "located" : "chosen" } : null;
+    // a chosen city stays chosen while it has nothing on (or before the listings load): it is never swapped for a guess
+    if (c && typeof c.id === "string" && (cid === "" || counts[cid] || places[cid])) return cid ? { id: cid, by: c.by === "located" ? "located" : "chosen" } : null;
     const id = tzCity(counts);
     return id ? { id, by: "tz" } : null;
   }
@@ -922,12 +956,12 @@ function billdMain() {
     now.forEach((w) => { const r = runIn(w, id); if (r) (r.st === "now" ? on : soon).push([w, r]); });
     return [...on, ...soon.sort((a, b) => (a[1].from || "").localeCompare(b[1].from || ""))].map((x) => x[0]);
   }
-  const cityOpt = (id, counts, sel) => `<option value="${esc(id)}"${id === sel ? " selected" : ""}>${esc(cityName(id))} (${counts[id]})</option>`;
+  const cityOpt = (id, counts, sel) => `<option value="${esc(id)}"${id === sel ? " selected" : ""}>${esc(cityName(id))} (${counts[id] || 0})</option>`;
   // the city drop-down's groups: your cities (your city, then the ones you keep looking up), the 8 with most shows,
   // then all A–Z; only the first copy of the chosen city is marked selected
   function cityOptions(counts, sel, home, total) {
     const byCount = Object.keys(counts).sort((a, b) => counts[b] - counts[a]), top = byCount.slice(0, 8);
-    const yours = [...new Set([home, ...pinnedCities().filter((id) => !top.includes(id))])].filter((id) => id && counts[id]);
+    const yours = [...new Set([home, ...pinnedCities().filter((id) => !top.includes(id))])].filter((id) => id && (counts[id] || id === home));
     let marked = false;
     const opt = (id) => { const s = !marked && id === sel; if (s) marked = true; return cityOpt(id, counts, s ? sel : null); };
     const az = byCount.slice().sort((x, y) => cityName(x).localeCompare(cityName(y)));
@@ -948,7 +982,7 @@ function billdMain() {
     return {
       counts, hc,
       title: id ? `On stage ${esc(aroundName(now, id))}` : "On stage now",
-      all: id ? `<a href="#/onstage/${esc(encodeURIComponent(id))}" id="hos-all">All ${list.length.toLocaleString()} →</a>` : `<a href="#/onstage" id="hos-all">All ${now.length.toLocaleString()} →</a>`,
+      all: id ? `<a href="#/onstage/${esc(encodeURIComponent(id))}" id="hos-all">All ${list.length.toLocaleString()} →</a>` : `<a href="#/onstage/all" id="hos-all">All ${now.length.toLocaleString()} →</a>`,
       why: id ? `${WHY[hc.by]} · ` : "Showing every city · ",
       change: id ? "Change city" : "Choose your city",
       row: list.slice(0, 18).map((w) => cell(w, `<div class="cell-cap">${esc(cap(w))}</div>`, id && runIn(w, id).st)).join("") || `<p class="empty">No current listings.</p>`,
@@ -970,7 +1004,7 @@ function billdMain() {
   function homeOnstageHTML(now) {
     const h = homeOnstage(now);
     return `<section class="sec" id="home-onstage"><div class="sec-head"><h2 id="hos-title">${h.title}</h2>${h.all}</div>
-        <p class="near"><span id="hos-why">${h.why}</span><button class="linkbtn" type="button" data-where>${h.change}</button><span id="hos-every"${h.hc ? "" : " hidden"}> · <a href="#/onstage">See everywhere</a></span></p>
+        <p class="near"><span id="hos-why">${h.why}</span><button class="linkbtn" type="button" data-where>${h.change}</button><span id="hos-every"${h.hc ? "" : " hidden"}> · <a href="#/onstage/all">See everywhere</a></span></p>
         <div class="row-scroll" id="hos-row">${h.row}</div></section>`;
   }
   // after a change, redraw the row and its heading but not the picker, so focus stays where it is
@@ -1030,28 +1064,77 @@ function billdMain() {
   });
 
   // ---------------------------------------------------------------- on stage
+  // On stage: opens in the visitor's city (#/onstage), or every city (#/onstage/all), or the one in the address.
+  // Two filters (owner, 8 Nov 2026): when (any date, tonight, this weekend, a chosen date: a show counts when its
+  // run covers the day, as the listings give runs, not single performances) and, in a city, the area: the theatre
+  // district or the nearby town each listing names. They last for the visit; the area resets with the city.
+  const osf = { when: "", date: "", area: "" };
+  let osfCity = null;
+  const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function osRange() {
+    const t = new Date(), today = isoDay(t);
+    if (osf.when === "today") return [today, today];
+    if (osf.when === "weekend") {  // the coming Friday to Sunday; on a weekend, the rest of it
+      const dow = t.getDay(), fri = new Date(t), sun = new Date(t);
+      fri.setDate(t.getDate() + (dow === 0 ? 0 : dow === 6 ? -1 : 5 - dow)); sun.setDate(t.getDate() + (dow === 0 ? 0 : 7 - dow));
+      const f = isoDay(fri);
+      return [f < today ? today : f, isoDay(sun)];
+    }
+    if (osf.when === "date" && /^\d{4}-\d{2}-\d{2}$/.test(osf.date)) return [osf.date, osf.date];
+    return null;
+  }
+  // a run's dates may be a year or a month: compare at their own precision
+  const runCovers = (r, [a, b]) => (!r.from || r.from <= b.slice(0, r.from.length)) && (!r.to || r.to >= a.slice(0, r.to.length));
   function renderOnStage(city) {
     document.title = "On stage now · Billd";
     const now = onNow(), counts = cityCounts(now);
-    const sel = city && counts[metroOf(city)] ? metroOf(city) : null;  // a suburb's page is its city's
-    if (sel && freshView) noteLookup(sel);  // not when the same page is drawn again (signing in, say)
-    const shown = sel ? cityShows(now, sel) : now, st = (w) => (sel ? runIn(w, sel).st : w._now);
+    const hc = city ? null : homeCity(counts);
+    const want = city === "all" ? null : city ? metroOf(city) : hc?.id;  // a suburb's page is its city's
+    const sel = want && (counts[want] || places[want]) ? want : null;
+    if (sel && city && freshView) noteLookup(sel);  // not when the same page is drawn again (signing in, say)
+    if (sel !== osfCity) { osf.area = ""; osfCity = sel; }
+    const range = osRange();
+    // the runs that pass the filters, for one play
+    const runsOf = (w) => w._runs.filter((r) => r.st && (!sel || inArea(sel, r.place)) && (!osf.area || runWhere(r, sel) === osf.area) && (!range || runCovers(r, range)));
+    const cityRuns = sel ? now.flatMap((w) => w._runs.filter((r) => r.st && inArea(sel, r.place))) : [];
+    const areas = [...new Set(cityRuns.map((r) => runWhere(r, sel)))].sort((x, y) => x.localeCompare(y));
+    if (osf.area && !areas.includes(osf.area)) osf.area = "";
+    const base = sel ? cityShows(now, sel) : now;
+    const shown = base.filter((w) => runsOf(w).length);
+    const st = (w) => (range ? "now" : runsOf(w).some((r) => r.st === "now") ? "now" : "soon");
     const soon = shown.filter((w) => st(w) === "soon"), playing = shown.filter((w) => st(w) === "now");
+    const capOf = (w) => { const r = runsOf(w)[0]; return sel ? runWhere(r, sel) : r.place ? cityName(r.place) + (r.district ? ` · ${r.district}` : "") : nowWhere(w); };
+    const whenLabel = { today: "tonight", weekend: "this weekend", date: osf.date ? `on ${fmtPartial(osf.date)}` : "" }[osf.when] || "";
+    const filtered = !!(range || osf.area);
     pageEl().innerHTML = `<div class="wrap" style="padding-top:30px">
       <h1 class="h1">On stage ${sel ? esc(aroundName(now, sel)) : "now"}</h1>
-      <p class="count" style="margin:8px 0 18px">${plural(playing.length, "show")} playing${soon.length ? `, ${soon.length} coming soon` : ""}. From the theatres' listings and Ticketmaster, checked in the last ${STALE_DAYS} days.</p>
-      <label class="city-pick"><span>City</span>
-        <select id="city-pick" aria-label="City">
-          ${cityOptions(counts, sel, homeCity(counts)?.id, now.length)}
-        </select></label>
-      <section class="sec"><div class="sec-head"><h2>Playing now</h2></div><div class="grid">${playing.map((w) => cell(w, `<div class="cell-cap">${esc(sel ? runWhere(runIn(w, sel), sel) : nowWhere(w))}</div>`, sel && "now")).join("") || `<p class="empty">Nothing listed.</p>`}</div></section>
+      <p class="count" style="margin:8px 0 18px">${range ? `${plural(playing.length, "show")} running ${esc(whenLabel)}${osf.area ? ` · ${esc(osf.area === cityName(sel) ? `other ${osf.area} venues` : osf.area)}` : ""}` : `${plural(playing.length, "show")} playing${soon.length ? `, ${soon.length} coming soon` : ""}${osf.area ? ` · ${esc(osf.area === cityName(sel) ? `other ${osf.area} venues` : osf.area)}` : ""}`}. From the theatres' listings and Ticketmaster, checked in the last ${STALE_DAYS} days.</p>
+      <div class="os-filters">
+        <label class="city-pick"><span>City</span>
+          <select id="city-pick" aria-label="City">${cityOptions(counts, sel, homeCity(counts)?.id, now.length)}</select></label>
+        <label class="city-pick"><span>When</span>
+          <select id="os-when" aria-label="When">${[["", "Any date"], ["today", "Tonight"], ["weekend", "This weekend"], ["date", "Choose a date…"]].map(([v, t]) => `<option value="${v}"${osf.when === v ? " selected" : ""}>${t}</option>`).join("")}</select>
+          ${osf.when === "date" ? `<input type="date" id="os-date" aria-label="Date" value="${esc(osf.date)}" min="${isoDay(new Date())}">` : ""}</label>
+        ${sel && areas.length > 1 ? `<label class="city-pick"><span>Area</span>
+          <select id="os-area" aria-label="Area"><option value="">All areas</option>${areas.map((a) => `<option value="${esc(a)}"${a === osf.area ? " selected" : ""}>${esc(a === cityName(sel) ? `Other ${a} venues` : a)}</option>`).join("")}</select></label>` : ""}
+      </div>
+      ${range ? `<p class="hint os-note">Shows whose run includes ${esc(whenLabel.replace(/^on /, ""))}. Check the theatre's calendar for performance times.</p>` : ""}
+      <section class="sec"><div class="sec-head"><h2>${range ? "Running " + esc(whenLabel) : "Playing now"}</h2>${filtered ? `<button class="linkbtn" type="button" id="os-clear">Clear filters</button>` : ""}</div><div class="grid">${playing.map((w) => cell(w, `<div class="cell-cap">${esc(capOf(w))}</div>`, sel && "now")).join("") || `<p class="empty">Nothing listed${filtered ? " for these filters" : ""}.</p>`}</div></section>
       ${soon.length ? `<section class="sec"><div class="sec-head"><h2>Coming soon</h2></div><div class="grid">${soon.map((w) => cell(w, `<div class="cell-cap">${esc(soonWhen(w, sel))}</div>`, sel && "soon")).join("")}</div></section>` : ""}
     </div>`;
   }
+  const redrawOnStage = () => { const parts = location.hash.replace(/^#\/?/, "").split("/"); if (parts[0] === "onstage") { let c = parts[1]; try { c = c && decodeURIComponent(c); } catch (e) { /* as is */ } renderOnStage(c); } };
   document.addEventListener("change", (e) => {
-    if (e.target.id !== "city-pick") return;
-    location.hash = e.target.value ? `#/onstage/${encodeURIComponent(e.target.value)}` : "#/onstage";
+    const id = e.target.id;
+    if (id === "city-pick") {
+      // choosing a city here makes it the visitor's city too, so the app opens there next time (owner, 8 Nov 2026)
+      if (e.target.value) store.set(CITY_KEY, { id: e.target.value, by: "chosen" });
+      location.hash = e.target.value ? `#/onstage/${encodeURIComponent(e.target.value)}` : "#/onstage/all";
+    } else if (id === "os-when") { osf.when = e.target.value; if (osf.when !== "date") osf.date = ""; else if (!osf.date) osf.date = isoDay(new Date()); redrawOnStage(); }
+    else if (id === "os-date") { osf.date = e.target.value; redrawOnStage(); }
+    else if (id === "os-area") { osf.area = e.target.value; redrawOnStage(); }
   });
+  document.addEventListener("click", (e) => { if (e.target.closest("#os-clear")) { osf.when = ""; osf.date = ""; osf.area = ""; redrawOnStage(); } });
   function soonWhen(w, city) {
     const r = w._runs.filter((x) => x.st === "soon" && (!city || inArea(city, x.place))).sort((a, b) => (a.from || "").localeCompare(b.from || ""))[0];
     return r ? `${fmtPartial(r.from)} · ${(r.place ? cityName(r.place) : "")}` : "";
