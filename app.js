@@ -553,31 +553,48 @@ function billdMain() {
     Promise.resolve(go()).then(settle).catch((e) => { console.error(e); if (stale(tok)) return; pageEl().innerHTML = `<div class="wrap"><p class="empty">${e?.code === "no_copy" ? esc(e.message) : `Something went wrong: ${esc(e.message)}`}</p></div>`; });
   }
   window.addEventListener("hashchange", route);
-  // iPhone app: drag from the left edge to go back a page, as in Safari (owner, 8 Nov 2026). Done here rather
-  // than with WKWebView's own gesture, which didn't respond to Billd's in-page addresses (TestFlight 1.0 (10)).
-  // An arrow follows the finger; letting go past 70 points goes back. Not while a window is open.
+  // iPhone app: drag from the left edge to go back a page, as in Safari (owner, 8 Nov 2026). The app's pan
+  // recogniser (BilldViewController.swift) reports each step here. The page (not the header or the tab bar)
+  // follows the finger; let go past 70 points, or flick, and it slides off to the right while the page before
+  // slides in from the left (owner, 16 Dec 2026: the page moves, no arrow). A short drag springs back; with
+  // nowhere to go back to, the page only gives a little. Billd's own page list first, the web view's history
+  // when that has nothing (a page opened from a link or a notification). Not while a window is open.
   if (APP && N.platform === "ios") {
-    let sx = 0, sy = 0, dx = 0, on = false, chip = null;
-    const EDGE = 24, GO = 70;
-    const done = () => { on = false; if (chip) { chip.style.transition = "transform .18s ease, opacity .18s ease"; chip.style.opacity = "0"; chip.style.transform = "translate(-48px, -50%)"; } };
-    document.addEventListener("touchstart", (e) => {
-      const t = e.touches[0];
-      on = e.touches.length === 1 && t.clientX <= EDGE && navStack.length > 1 && !document.querySelector("dialog[open]");
-      if (!on) return;
-      sx = t.clientX; sy = t.clientY; dx = 0;
-      if (!chip) { chip = document.createElement("div"); chip.className = "swipe-back"; chip.setAttribute("aria-hidden", "true"); chip.textContent = "‹"; document.body.appendChild(chip); }
-      chip.style.transition = "none"; chip.style.top = `${sy}px`; chip.style.opacity = "0"; chip.style.transform = "translate(-48px, -50%)";
-    }, { passive: true });
-    document.addEventListener("touchmove", (e) => {
-      if (!on) return;
-      const t = e.touches[0]; dx = t.clientX - sx;
-      if (Math.abs(t.clientY - sy) > Math.max(30, dx)) { done(); return; }  // a scroll, not a swipe
-      const p = Math.min(Math.max(dx, 0) / GO, 1);
-      chip.style.opacity = String(p); chip.style.transform = `translate(${-48 + Math.min(dx, GO + 20) * 0.9}px, -50%)`;
-      chip.classList.toggle("go", dx >= GO);
-    }, { passive: true });
-    document.addEventListener("touchend", () => { if (!on) return; const go = dx >= GO; done(); if (go) history.back(); });
-    document.addEventListener("touchcancel", done);
+    let can = false, busy = false;
+    const GO = 70, FLICK = 600, EASE = "cubic-bezier(.2,.8,.2,1)";
+    const panes = () => [$("#main"), $("#foot")].filter(Boolean);
+    const openDialog = () => [...document.querySelectorAll("dialog[open]")].some((d) => d.getClientRects().length);
+    const set = (x, ms = 0, extra = {}) => panes().forEach((el) => {
+      el.style.transition = ms ? `transform ${ms}ms ${EASE}, opacity ${ms}ms ${EASE}` : "none";
+      el.style.transform = x ? `translate3d(${x}px,0,0)` : "";
+      el.style.opacity = extra.opacity ?? "";
+      el.classList.toggle("swiping", !!x);
+    });
+    const later = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    window.billdEdgeSwipe = async (phase, dx, y, vx = 0) => {
+      if (busy) return;
+      if (phase === "start") can = !openDialog() && (navStack.length > 1 || history.length > 1);
+      const d = Math.max(dx, 0), x = can ? d : Math.min(d * 0.15, 24);
+      if (phase === "start" || phase === "move") return set(x);
+      if (phase === "end" && can && (d >= GO || (vx > FLICK && d > 16))) {
+        busy = true;
+        const w = window.innerWidth;
+        set(w, Math.max(120, Math.min(260, ((w - d) / Math.max(vx, 900)) * 1000)));
+        await later(200);
+        const moved = new Promise((ok) => { window.addEventListener("hashchange", ok, { once: true }); setTimeout(ok, 600); });
+        panes().forEach((el) => { el.style.opacity = "0"; });
+        history.back();
+        await moved; await frame();
+        set(-w * 0.3, 0, { opacity: "0.6" });
+        await frame();
+        set(0, 260);
+        await later(280);
+        set(0); busy = false;
+        return;
+      }
+      set(0, 220);
+    };
   }
   function renderNotFound() {
     document.title = "Billd";
@@ -729,12 +746,16 @@ function billdMain() {
             <div class="acts"><button class="btn" type="button" data-log>Log a show</button><a class="btn ghost" href="#/onstage">What's on now</a>
               <a class="btn ghost" href="#/u/${esc(me.username)}/diary">Your diary</a></div>`)}</section>`;
     const feedHome = look.has("feed") && me && S.kind !== "local";
+    const circleHome = !feedHome && !!me && S.kind !== "local";
     const ahead = signedIn() ? comingUp() : [];
     const sec = {
       feed: feedHome ? `<section class="feed-home"><div class="fh-head"><h1 class="h1">Hello, <em>${who(me)}</em></h1>
           <div class="acts"><button class="btn" type="button" data-log>Log a show</button><a class="btn ghost" href="#/onstage">What's on now</a><a class="btn ghost" href="#/u/${esc(me.username)}/diary">Your diary</a></div>${detroitHTML()}${nycHTML()}</div>
           <div class="sec-head"><h2 id="fh-title">From the people you follow</h2><a href="#/activity">All activity →</a></div>
           <ul class="feed" id="home-feed"><li class="hint">Loading…</li></ul></section>` : "",
+      // members: the people they follow come first, what they've seen, loved and want to see (owner, 16 Dec 2026)
+      circle: circleHome ? `<section class="sec circle" id="home-circle"><div class="sec-head"><h2>Your friends</h2><a href="#/activity">All activity →</a></div>
+          <div id="circle-body"><p class="hint">Loading…</p></div></section>` : "",
       plans: ahead.length ? `<section class="sec" id="home-plans"><div class="sec-head"><h2>Coming up</h2></div><ul class="stubs">${ahead.map(planStubHTML).join("")}</ul></section>` : "",
       // the app opens on the member's own diary (App Store guideline 4.2: a diary, not a page of ticket links)
       diary: APP && signedIn() ? `<section class="sec" id="home-diary"><div class="sec-head"><h2>Recently in your diary</h2><a href="#/u/${esc((me || S.me()).username)}/diary">Diary →</a></div><div class="scraps" id="home-diary-row"><p class="hint">Loading…</p></div></section>` : "",
@@ -750,6 +771,7 @@ function billdMain() {
         <div class="row-scroll" style="margin-top:16px">${classics().map((w) => cell(w)).join("")}</div></section>`,
     };
     const order = feedHome ? ["spooky", "feed", "plans", "onstage", "pop", "explore"]
+      : circleHome ? (APP ? ["circle", "plans", "spooky", "onstage", "diary", "rev", "pop", "explore"] : ["circle", "plans", "spooky", "onstage", "rev", "pop", "explore"])
       : APP ? ["plans", "spooky", "diary", "friends", "rev", "onstage", "pop", "explore"] : ["plans", "spooky", "onstage", "rev", "pop", "friends", "explore"];
     pageEl().innerHTML = `<div class="wrap">${whereBarHTML(now)}${feedHome ? "" : intro}${order.map((k) => sec[k]).join("")}</div>`;
     if (feedHome) {
@@ -768,6 +790,7 @@ function billdMain() {
         } catch (e) { if (!stale(tok) && $("#home-feed")) $("#home-feed").innerHTML = `<li class="empty">${esc(e.message)}</li>`; }
       })();
     } else settleStage();
+    if (circleHome) fillCircle(tok, now);
     setTimeout(maybeGeoCheckin, 1500);  // at the theatre for a show planned today? (opt-in)
     // members' activity fills in as it arrives
     if (sec.diary) {
@@ -782,7 +805,7 @@ function billdMain() {
     try {
       const pop = Object.keys(popular).map((id) => byId[id]).filter(Boolean).slice(0, 18);
       if (pop.length >= 4) { $("#home-pop-row").innerHTML = pop.map((w) => cell(w)).join(""); $("#home-pop").hidden = false; }
-      if (me && S.kind !== "local") {
+      if (me && S.kind !== "local" && !circleHome) {
         const [lg, mk] = await Promise.all([S.feed(30), S.recentMarks(30, { friends: true }).catch(() => [])]);
         const feed = notBlocked(withMarks(lg.filter((l) => byId[l.play_id]), mk.filter((m) => m.seen)).filter((l) => l.user_id !== me.id));
         if (stale(tok)) return;
@@ -795,6 +818,58 @@ function billdMain() {
       if (stale(tok)) return;
       if (revs.length && S.kind !== "local") { $("#home-rev-list").innerHTML = revs.map((l) => reviewHTML(l)).join(""); $("#home-rev").hidden = false; }
     } catch (e) { console.warn(e); }
+  }
+  // ---------------------------------------------------------------- your friends (the members' home)
+  // What the people a member follows want to see, loved and did lately, so they can see what their group
+  // thinks is good and who to go with. Shows on near the member come first, then those on anywhere.
+  const firstNames = (ps, max = 2) => {
+    const n = ps.map((p) => esc(p.display_name?.split(" ")[0] || p.username || "?"));
+    if (n.length > max) return `${n.slice(0, max).join(", ")} and ${n.length - max} more`;
+    return n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n[0] || "";
+  };
+  const avStack = (ps) => `<span class="avs">${ps.slice(0, 4).map((p) => avatar(p, "sm")).join("")}</span>`;
+  function circleGroups(marks, now) {
+    const hc = homeCity(cityCounts(now)), near = new Set(hc ? cityShows(now, hc.id).map((w) => w.id) : []);
+    const by = new Map();
+    marks.forEach((m) => { if (byId[m.play_id] && m.profile) { if (!by.has(m.play_id)) by.set(m.play_id, []); by.get(m.play_id).push(m); } });
+    const rank = (w) => (near.has(w.id) ? 2 : w._now ? 1 : 0);
+    const want = [], loved = [];
+    by.forEach((ms, id) => {
+      const w = byId[id];
+      const wa = ms.filter((m) => m.want && !m.seen).map((m) => m.profile);
+      const lv = ms.filter((m) => m.seen && (m.liked || (m.rating || 0) >= 8));
+      if (wa.length) want.push({ w, who: wa, me: !!myStatus[id]?.want && !myStatus[id]?.seen, at: rank(w) });
+      if (lv.length) {
+        const rs = lv.filter((m) => m.rating).map((m) => m.rating);
+        loved.push({ w, who: lv.map((m) => m.profile), avg: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0, seen: !!myStatus[id]?.seen, at: rank(w) });
+      }
+    });
+    want.sort((a, b) => b.at - a.at || b.who.length - a.who.length || (b.me - a.me));
+    loved.sort((a, b) => b.at - a.at || b.who.length - a.who.length || b.avg - a.avg);
+    return { want, loved, hc, near };
+  }
+  async function fillCircle(tok, now) {
+    const body = () => !stale(tok) && $("#circle-body");
+    try {
+      const [fol, marks, lg] = await Promise.all([S.following(me.id), S.friendsMarks().catch(() => []), S.feed(40).catch(() => [])]);
+      if (!body()) return;
+      if (!fol.length) {
+        body().innerHTML = `<div class="circle-empty"><p><b>Billd is better with friends.</b> Follow the people you see shows with, and this is where you'll find what they've seen, what they loved and what they want to see next.</p>
+          <div class="acts"><a class="btn" href="#/members">Find people</a><button class="btn ghost" type="button" data-invite>Invite a friend</button></div></div>`;
+        return;
+      }
+      const g = circleGroups(notBlocked(marks), now);
+      const nearTag = (w) => g.near.has(w.id) ? `<span class="ctag now">In ${esc(cityName(g.hc.id))}</span>` : "";
+      const wantRow = g.want.slice(0, 18).map((x) => cell(x.w, `<div class="cell-meta">${avStack(x.who)}</div>
+          <div class="cell-cap">${x.me ? `<b>You and ${firstNames(x.who)}</b> want to see it` : `${firstNames(x.who)} ${x.who.length > 1 ? "want" : "wants"} to see it`}</div>${nearTag(x.w)}`, x.w._now)).join("");
+      const lovedRow = g.loved.slice(0, 18).map((x) => cell(x.w, `<div class="cell-meta">${avStack(x.who)}${x.avg ? `<span class="stars" aria-label="${starsLabel(Math.round(x.avg))}">${stars(Math.round(x.avg))}</span>` : `<span class="heart">♥</span>`}</div>
+          <div class="cell-cap">${firstNames(x.who)} loved it${x.seen ? " too" : ""}</div>${nearTag(x.w)}`, x.w._now)).join("");
+      const feed = notBlocked(withMarks(lg.filter((l) => byId[l.play_id] && l.user_id !== me.id), marks.filter((m) => m.seen))).slice(0, 8);
+      body().innerHTML = (wantRow ? `<h3 class="circle-h">Your friends want to see</h3>${g.want.some((x) => x.me) ? `<p class="hint circle-sub">Looking for someone to go with? <b>You and…</b> means it's on your list too.</p>` : ""}<div class="row-scroll">${wantRow}</div>` : "")
+        + (lovedRow ? `<h3 class="circle-h">Your friends loved</h3><div class="row-scroll">${lovedRow}</div>` : "")
+        + (feed.length ? `<h3 class="circle-h">Lately</h3><ul class="feed">${feed.map(feedItem).join("")}</ul>` : "")
+        || `<p class="empty">The ${plural(fol.length, "person", "people")} you follow ${fol.length > 1 ? "haven't" : "hasn't"} logged or marked a show yet. <a href="#/members">Find more people</a></p>`;
+    } catch (e) { if (body()) body().innerHTML = `<p class="empty">Your friends' shows couldn't be loaded. ${esc(e.message)}</p>`; }
   }
   function nowWhere(w) {
     const rs = w._runs.filter((r) => r.st);
@@ -1457,6 +1532,7 @@ function billdMain() {
         </div>
         <aside class="side">
           <div class="box" id="play-actions"></div>
+          <div class="box" id="play-friends" hidden></div>
           <div class="box" id="play-stats"></div>
           <div class="box" id="play-lists" hidden></div>
         </aside>
@@ -1557,9 +1633,18 @@ function billdMain() {
   }
   // Production history: filters (when, city, a search over theatres and people) and a sort,
   // for plays staged dozens of times; the list shows 10 at a time.
-  const pv = { play: null, sort: "newest", city: "", period: "", q: "", shown: 10 };
+  const pv = { play: null, sort: "now", city: "", period: "", q: "", shown: 10 };
   const prodYear = (p) => Math.max(...p.runs.map((r) => (r.from ? parseInt(r.from, 10) : -99999)));
   const prodNow = (p) => p.runs.some((r) => listingStatus(r.checked, r.from, r.to));
+  // 0 on now, 1 coming soon, 2 past (or undated): the play page's default order (owner, 16 Dec 2026)
+  const prodPhase = (p) => { const s = p.runs.map((r) => listingStatus(r.checked, r.from, r.to)); return s.includes("now") ? 0 : s.includes("soon") ? 1 : 2; };
+  const PHASE_NAME = ["On now", "Coming soon", "Past productions"];
+  // on now, then coming soon, then past; within each, nearest first (within 15 km, one city give or take, the newest first)
+  function prodOrder(list, at) {
+    const dist = new Map(at ? list.map((p) => [p, prodKm(p, at)]) : []);
+    const band = (p) => { const k = dist.get(p); return k == null || !isFinite(k) ? Infinity : Math.floor(k / 15); };
+    return { dist, list: list.slice().sort((a, b) => prodPhase(a) - prodPhase(b) || band(a) - band(b) || prodYear(b) - prodYear(a)) };
+  }
   function periodOf(p) {
     if (prodNow(p)) return "now";
     const y = prodYear(p);
@@ -1579,7 +1664,7 @@ function billdMain() {
   const prodHay = (p) => fold([p.title, p.notes, ...p.runs.map((r) => `${venues[r.venue]?.name || ""} ${places[r.place]?.name || ""} ${r.district || ""}`),
     ...p.credits.map((c) => (c.person ? ppl[c.person]?.name : orgs[c.org]?.name) || "")].join(" "));
   function productionsHTML(w) {
-    if (pv.play !== w.id) Object.assign(pv, { play: w.id, sort: "newest", city: "", period: "", q: "", shown: 10 });
+    if (pv.play !== w.id) Object.assign(pv, { play: w.id, sort: "now", city: "", period: "", q: "", shown: 10 });
     const n = w.productions.length;
     const addBtn = `<button class="btn ghost sm" type="button" data-addprod>+ Add a production</button>`;
     if (!n) return `<div class="sec-head"><h2>Production history</h2>${addBtn}</div><p class="empty">No productions recorded yet. Seen one? Add it with its web page.</p>`;
@@ -1595,7 +1680,7 @@ function billdMain() {
         <label class="vh" for="pv-q">Search productions</label>
         <input id="pv-q" type="search" placeholder="Search theatres, directors, cast…" value="${esc(pv.q)}" autocomplete="off">
         <label class="sort">Sort
-          <select id="pv-sort">${[["newest", "Newest first"], ["nearest", "Nearest to me"], ["oldest", "Oldest first"], ["city", "City"], ["cast", "Most cast listed"]].map(([k, l]) => `<option value="${k}"${pv.sort === k ? " selected" : ""}>${l}</option>`).join("")}</select>
+          <select id="pv-sort">${[["now", "On now, coming, past"], ["newest", "Newest first"], ["nearest", "Nearest to me"], ["oldest", "Oldest first"], ["city", "City"], ["cast", "Most cast listed"]].map(([k, l]) => `<option value="${k}"${pv.sort === k ? " selected" : ""}>${l}</option>`).join("")}</select>
         </label>
       </div>
       ${periodKeys.length > 1 ? `<div class="chips prod-chips" role="group" aria-label="When">${periodKeys.map((k) => `<button class="chip" type="button" data-pv-period="${esc(k)}" aria-pressed="${pv.period === k}">${esc(periodName(k))} <small>${periods[k]}</small></button>`).join("")}</div>` : ""}
@@ -1609,8 +1694,9 @@ function billdMain() {
   function prodListHTML(w) {
     const q = fold(pv.q).split(/\s+/).filter(Boolean);
     let list = w.productions.filter((p) => (!pv.city || prodCity(p) === pv.city) && (!pv.period || periodOf(p) === pv.period) && (!q.length || q.every((t) => prodHay(p).includes(t))));
-    const at = pv.sort === "nearest" ? hereGuess() : null, dist = new Map(at ? list.map((p) => [p, prodKm(p, at)]) : []);
+    const at = pv.sort === "nearest" || pv.sort === "now" ? hereGuess() : null, dist = new Map(at ? list.map((p) => [p, prodKm(p, at)]) : []);
     const cmp = {
+      now: null,
       // within the same 15 km (one city, give or take), what's on now and then the newest first
       nearest: (a, b) => Math.floor((dist.get(a) ?? Infinity) / 15) - Math.floor((dist.get(b) ?? Infinity) / 15) || (prodNow(b) - prodNow(a)) || prodYear(b) - prodYear(a),
       newest: (a, b) => (prodNow(b) - prodNow(a)) || prodYear(b) - prodYear(a),
@@ -1618,14 +1704,16 @@ function billdMain() {
       city: (a, b) => prodCity(a).localeCompare(prodCity(b)) || prodYear(b) - prodYear(a),
       cast: (a, b) => b.credits.filter((c) => c.role === "cast").length - a.credits.filter((c) => c.role === "cast").length || prodYear(b) - prodYear(a),
     }[pv.sort];
-    list = list.sort(cmp);
+    list = cmp ? list.sort(cmp) : prodOrder(list, at).list;
     const filtered = pv.city || pv.period || q.length;
     if (!list.length) return `<p class="empty">No productions match. <button class="linkbtn" type="button" data-pv-clear>Clear the filters</button></p>`;
     const shown = list.slice(0, pv.shown);
-    const near = pv.sort !== "nearest" ? "" : `<p class="count">${!at ? "Billd doesn't know where you are, so these are newest first. Choose your city on the On stage page."
+    const near = pv.sort === "now" ? (at ? `<p class="count">${at.rough ? `Nearest to ${esc(cityName(at.city))} first, your city on Billd` : "Nearest to where you are first"}</p>` : "")
+      : pv.sort !== "nearest" ? "" : `<p class="count">${!at ? "Billd doesn't know where you are, so these are newest first. Choose your city on the On stage page."
       : at.rough ? `Nearest to ${esc(cityName(at.city))}, your city on Billd` : "Nearest to where you are"}</p>`;
     return `${filtered ? `<p class="count">${plural(list.length, "production")} match · <button class="linkbtn" type="button" data-pv-clear>Clear</button></p>` : ""}${near}
-      <ol class="prods">${shown.map((p, i) => prodItemHTML(w, p, i, at ? dist.get(p) : null)).join("")}</ol>
+      <ol class="prods">${shown.map((p, i) => (pv.sort === "now" && (i === 0 || prodPhase(shown[i - 1]) !== prodPhase(p)) ? `<li class="prod-group"><h3>${PHASE_NAME[prodPhase(p)]}</h3></li>` : "")
+        + prodItemHTML(w, p, i, at ? dist.get(p) : null)).join("")}</ol>
       ${list.length > shown.length ? `<button class="btn ghost sm more" type="button" data-pv-more>Show ${Math.min(list.length - shown.length, 20)} more (${list.length - shown.length} left)</button>` : ""}`;
   }
   // where a production's details came from, named by its site ("feverup.com"), for sources without a name of their own
@@ -1643,7 +1731,7 @@ function billdMain() {
     const others = ["designer", "composer", "choreographer", "translator", "adapter"].flatMap((r) => by(r).map((c) => `${name(c)} <small>(${r})</small>`));
     const pl = p.language && p.language !== w.languages[0] ? (lang[p.language]?.name || p.language) : "";
     return `<li class="prod">
-      <div class="prod-head">${prodNow(p) ? `<span class="badge now">On now</span>` : ""}${away != null && isFinite(away) ? `<span class="prod-dist">${esc(distText(away))}</span>` : ""}${kindLabel[p.kind] ? `<span class="badge">${kindLabel[p.kind]}</span>` : ""}${p.title ? `<em>${esc(p.title)}</em>` : ""}${pl ? ` <small>in ${esc(pl)}</small>` : ""}</div>
+      <div class="prod-head">${prodNow(p) ? `<span class="badge now">${prodPhase(p) === 1 ? "Coming soon" : "On now"}</span>` : ""}${away != null && isFinite(away) ? `<span class="prod-dist">${esc(distText(away))}</span>` : ""}${kindLabel[p.kind] ? `<span class="badge">${kindLabel[p.kind]}</span>` : ""}${p.title ? `<em>${esc(p.title)}</em>` : ""}${pl ? ` <small>in ${esc(pl)}</small>` : ""}</div>
       <ul class="runs">${p.runs.map((r) => {
         const date = r.from ? fmtPartial(r.from) + (r.to && r.to !== r.from ? ` – ${fmtPartial(r.to)}` : "") : "date unknown";
         const where = [venues[r.venue]?.name, places[r.place]?.name].filter(Boolean).map(esc).join(", ");
@@ -1741,6 +1829,7 @@ function billdMain() {
   }
   async function renderPlaySocial(w, tok) {
     refreshStats(w, tok); refreshProdMarks(w, tok);
+    if (me && S.kind !== "local") fillPlayFriends(w, tok);
     try {
       const logs = notBlocked((await S.logsForPlay(w.id)).filter((l) => l.review || l.rating));
       if (stale(tok)) return;
@@ -1758,6 +1847,21 @@ function billdMain() {
         $("#play-lists").hidden = false;
       }
     } catch (e) { const el = !stale(tok) && $("#play-rev-list"); if (el) el.innerHTML = `<li class="empty">Reviews could not be loaded. ${esc(e.message)}</li>`; }
+  }
+  // the people the member follows who want to see this play, or have seen it: who to go with, who to ask
+  async function fillPlayFriends(w, tok) {
+    try {
+      const ms = notBlocked(await S.friendsForPlay(w.id)).filter((m) => m.profile);
+      const el = !stale(tok) && $("#play-friends");
+      if (!el || !ms.length) return;
+      const want = ms.filter((m) => m.want && !m.seen).map((m) => m.profile), seen = ms.filter((m) => m.seen);
+      const meToo = !!myStatus[w.id]?.want && !myStatus[w.id]?.seen;
+      const line = (ps) => `<span class="avs">${ps.slice(0, 6).map((p) => avatar(p, "sm")).join("")}</span> ${firstNames(ps, 3)}`;
+      el.innerHTML = `<h3>Your friends</h3>`
+        + (want.length ? `<p class="pf-line">${line(want)} ${want.length > 1 ? "want" : "wants"} to see it${meToo ? ", <b>like you</b>: go together?" : ""}</p>` : "")
+        + (seen.length ? `<p class="pf-line">${line(seen.map((m) => m.profile))} ${seen.length > 1 ? "have" : "has"} seen it${seen.some((m) => m.rating) ? ` · <span class="stars">${stars(Math.round(seen.filter((m) => m.rating).reduce((a, m) => a + m.rating, 0) / seen.filter((m) => m.rating).length))}</span>` : ""}</p>` : "");
+      el.hidden = false;
+    } catch (e) { /* a nicety */ }
   }
   async function refreshStats(w, tok = routeSeq) {
     try {
@@ -1881,12 +1985,11 @@ function billdMain() {
       const vis = myStatus[w.id]?.visibility;
       const ps = await S.setProductionStatus(w.id, pid, vis ? { ...patch, visibility: vis } : patch);
       if (ps) prodMarks.mine[pid] = ps; else delete prodMarks.mine[pid];
-      // it rolls up: a production seen, liked or rated is the play seen, liked or rated (the latest rating counts)
+      // a production seen is the play seen; its stars and like are its own (owner, 16 Dec 2026: a member may love a play
+      // and hate a production). Its stars become the play's only while the play has none.
       const up = {};
       if (ps?.seen && !myStatus[w.id]?.seen) up.seen = true;
-      if (patch.liked === true) up.liked = true;
-      if (patch.liked === false && myStatus[w.id]?.liked && !Object.values(prodMarks.mine).some((m) => m.liked)) up.liked = false;
-      if (patch.rating) up.rating = patch.rating;
+      if (patch.rating && !myStatus[w.id]?.rating) up.rating = patch.rating;
       if (Object.keys(up).length) await setStatus(w, up);
       else if (location.hash === playUrl(w.id)) renderPlayActions(w);
       if (patch.seen === true || patch.liked === true || patch.rating) toast(`Saved for ${prodLabel(w.productions.find((p) => p.id === pid) || { runs: [] }).where}`);
@@ -1910,6 +2013,7 @@ function billdMain() {
       <button type="button" class="pa seen" data-pact="seen" aria-pressed="${!!mk.seen}" title="${mk.seen ? "You saw this production" : "I saw this production"}">${ICONS.eye}<span class="vh">Seen this production</span></button>
       <button type="button" class="pa like" data-pact="liked" aria-pressed="${!!mk.liked}" title="${mk.liked ? "You liked this production" : "Like this production"}">${ICONS.heart}<span class="vh">Like this production</span></button>
       ${rateHTML("pr" + i, mk.rating || 0, "sm").replace('class="rate sm"', `class="rate sm" data-prod-rate="${esc(p.id)}" data-value="${mk.rating || 0}"`)}
+      <button type="button" class="pa rev" data-prod-review="${esc(p.id)}">Review</button>
       ${tot ? `<span class="prod-stats">${esc(tot)}</span>` : ""}</div>`;
   }
   // stars on a production light up under the pointer, as on the play
@@ -1941,7 +2045,8 @@ function billdMain() {
     const w = location.hash.startsWith("#/play/") ? byId[decodeURIComponent(location.hash.slice(7))] : null;
     const act = t.closest("[data-act]");
     if (act && w) { const k = act.dataset.act, on = act.getAttribute("aria-pressed") !== "true"; return k === "want" ? setStatus(w, { want: on }) : markPlay(w, { [k]: on }); }
-    // a production's own seen, like and rating
+    // a production's own seen, like and rating, and a review of it (the diary entry, with this production chosen)
+    const prv = t.closest("[data-prod-review]"); if (prv && w) return openLog(w.id, null, { production_id: prv.dataset.prodReview });
     const pa = t.closest("[data-pact]"); if (pa && w) return markProduction(w, pa.closest("[data-prod]").dataset.prod, { [pa.dataset.pact]: pa.getAttribute("aria-pressed") !== "true" });
     const prl = t.closest("[data-prod-rate] label");
     if (prl && w) {
@@ -1977,6 +2082,7 @@ function billdMain() {
       return removePost(k, id, () => { location.hash = "#/lists"; }); }
     const mg = t.closest("[data-manage]"); if (mg) { const p = await S.profileById(mg.dataset.manage); if (p) manageMember(p); return; }
     if (t.closest("[data-log]")) return openLog(null);
+    if (t.closest("[data-invite]")) return share("Billd: a diary for theatregoers", "#/");
     const ao = t.closest("[data-auth-open]"); if (ao) return openAuth(ao.dataset.authOpen);
   });
   // the phone's share sheet in the app; Web Share or copy the link on the website. Links always
@@ -1996,6 +2102,13 @@ function billdMain() {
   // an entry made or changed offline, waiting on this device (outbox.js)
   const PENDING_TEXT = () => `Saved on this ${DEVICE} · will sync when you're online`;
   const isLocalId = (id) => String(id).startsWith("local-");
+  // the production a review is about ("· Lyceum Theatre, 2025 production"), else the theatre typed
+  function reviewProd(l) {
+    const p = l.production_id && byId[l.play_id]?.productions?.find((x) => x.id === l.production_id);
+    if (!p) return l.venue ? ` · ${esc(l.venue)}` : "";
+    const y = prodYear(p);
+    return ` · ${esc(l.venue || prodLabel(p).where)}${y > -9999 ? `, ${esc(fy(y))} production` : ""}`;
+  }
   function reviewHTML(l, { poster: withPoster = true, full = false } = {}) {
     const w = byId[l.play_id];
     const mine = me && l.user_id === me.id;
@@ -2004,7 +2117,7 @@ function billdMain() {
     return `<li class="review${withPoster && w ? "" : " noposter"}">${withPoster && w ? poster(w, { badge: false, cls: "sm" }) : ""}
       <div>${withPoster ? `<h3 class="review-title"><a href="${playUrl(l.play_id)}">${esc(w?.title || l.play_title)}</a>${w && fmtDate(w) ? `<small>${esc(fmtDate(w))}</small>` : ""}</h3>` : ""}
         <div class="review-head">${avatar(l.profile, "sm")}<a href="#/u/${esc(l.profile?.username)}">${who(l.profile)}</a>${l.rating ? `<span class="stars" aria-label="${starsLabel(l.rating)}">${stars(l.rating)}</span>` : ""}${l.liked ? `<span class="heart" title="Liked it">♥</span>` : ""}${l.rewatch ? `<span title="Seen before">↻</span>` : ""}
-          <span>${l.seen_on ? `Seen ${esc(fmtPartial(l.seen_on))}${mine && l.seen_time ? `, ${esc(fmtTime(l.seen_time))}` : ""}` : ago(l.created_at)}${l.venue ? ` · ${esc(l.venue)}` : ""}</span>${VIS_LABEL[l.visibility] ? `<span class="vis" title="${VIS_TITLE[l.visibility]}">${VIS_LABEL[l.visibility]}</span>` : ""}</div>
+          <span>${l.seen_on ? `Seen ${esc(fmtPartial(l.seen_on))}${mine && l.seen_time ? `, ${esc(fmtTime(l.seen_time))}` : ""}` : ago(l.created_at)}${reviewProd(l)}</span>${VIS_LABEL[l.visibility] ? `<span class="vis" title="${VIS_TITLE[l.visibility]}">${VIS_LABEL[l.visibility]}</span>` : ""}</div>
         ${heldNote(l)}${l.pending ? `<p class="pending-note">${PENDING_TEXT()}</p>` : ""}${body}
         <div class="review-foot">
           ${S.kind !== "local" && !isLocalId(l.id) ? `<button type="button" data-like-log="${esc(l.id)}" aria-pressed="${!!l.liked_by_me}">♥ <span>${l.likes ? l.likes.toLocaleString() : ""}</span> ${l.liked_by_me ? "Liked" : "Like"}</button>
@@ -2053,7 +2166,9 @@ function billdMain() {
   }
 
   // ---------------------------------------------------------------- log dialog
-  const logState = { play: null, edit: null, liked: false, rating: 0, fromPlan: null };
+  // prod: the production the entry is about (its own stars), playRating: the play's (owner, 16 Dec 2026: "I may love a play
+  // but hate a certain production"); touched: the member has set the production's stars themselves
+  const logState = { play: null, edit: null, liked: false, rating: 0, fromPlan: null, prod: null, prodPre: null, playRating: 0, touched: false };
   // prefill: the date and theatre of a plan (openPlan) being logged after the show
   function openLog(playId, edit, prefill) {
     if (!requireMe("Log in to keep a diary of the shows you see.")) return;
@@ -2063,6 +2178,9 @@ function billdMain() {
     // a new entry starts from the rating and like already given to the show
     const st = playId ? myStatus[playId] : null;
     logState.liked = edit ? !!edit.liked : !!st?.liked; logState.rating = edit ? (edit.rating || 0) : (st?.rating || 0);
+    logState.prod = null; logState.prodPre = edit?.production_id || prefill?.production_id || null; logState.touched = !!edit;
+    logState.playRating = st?.rating || 0;
+    $("#log-prod-f").hidden = true; $("#log-prod").innerHTML = ""; $("#log-play-row").hidden = true; $("#log-rate-l").textContent = "Rating";
     $("#log-pick-f").hidden = !!playId;
     $("#log-form").hidden = !playId;
     $("#log-pick").value = ""; $("#log-pick-list").innerHTML = "";
@@ -2080,7 +2198,9 @@ function billdMain() {
     $("#log-vis").value = edit?.visibility || lastVis;
     $("#log-save").textContent = edit ? "Save changes" : "Save";
     $("#log-rate").outerHTML = rateHTML("lrate", logState.rating, "big").replace('class="rate big"', 'class="rate big" id="log-rate"');
-    const r = $("#log-rate"); r.dataset.value = logState.rating; wireRate(r, (v) => (logState.rating = v));
+    const r = $("#log-rate"); r.dataset.value = logState.rating; wireRate(r, (v) => { logState.rating = v; logState.touched = true; });
+    $("#log-prate").outerHTML = rateHTML("lprate", logState.playRating, "big").replace('class="rate big"', 'class="rate big" id="log-prate"');
+    const pr = $("#log-prate"); pr.dataset.value = logState.playRating; wireRate(pr, (v) => (logState.playRating = v));
     $("#log-like").setAttribute("aria-pressed", String(logState.liked));
     if (!d.open) d.showModal();
     (playId ? $("#log-date") : $("#log-pick")).focus();
@@ -2100,13 +2220,40 @@ function billdMain() {
       const rs = w.productions.flatMap((p) => p.runs).sort((a, b) => (listingStatus(b.checked, b.from, b.to) ? 1 : 0) - (listingStatus(a.checked, a.from, a.to) ? 1 : 0) || (b.from || "").localeCompare(a.from || ""));
       const seen = new Set();
       $("#log-venues").innerHTML = rs.map(run).filter(([v]) => v && !seen.has(v) && seen.add(v)).slice(0, 30).map(([v, c]) => `<option value="${esc(v)}">${esc(c || "")}</option>`).join("");
-      // the theatre to start from: the production the member marked, else the likeliest one (the picker's order) if it's on or just closed
+      // which production: on now, coming, past, nearest first; the one to start from is the one asked for (a production's
+      // Review button, the entry being edited), else the one the member marked, else the likeliest if it's on or just closed
+      if (logState.play !== w) return;
+      const order = prodOrder(w.productions, hereGuess()).list;
       const top = rankProds(w, hereGuess(), prodMarks.play === w.id ? prodMarks.mine : {})[0];
-      const cur = top && (prodMarks.play === w.id && prodMarks.mine[top.p.id] || prodDays(top.p) <= 60) ? top.p.runs.find((r) => r.venue) || top.p.runs[0] : null;
-      if (cur && !logState.edit && !$("#log-venue").value) { $("#log-venue").value = venues[cur.venue]?.name || ""; $("#log-city").value = places[cur.place]?.name || ""; }
+      const pre = logState.prodPre && w.productions.find((p) => p.id === logState.prodPre)
+        || (!logState.edit && top && (prodMarks.play === w.id && prodMarks.mine[top.p.id] || prodDays(top.p) <= 60) ? top.p : null);
+      if (order.length) {
+        $("#log-prod").innerHTML = `<option value="">Not listed, or not sure</option>` + order.map((p) => {
+          const l = prodLabel(p); return `<option value="${esc(p.id)}">${esc([prodPhase(p) < 2 ? PHASE_NAME[prodPhase(p)] : "", l.where, l.when].filter(Boolean).join(" · "))}</option>`;
+        }).join("");
+        $("#log-prod").value = pre ? pre.id : "";
+        $("#log-prod-f").hidden = false;
+      }
+      setLogProd(pre || null, !logState.edit);
     };
     loadDetail(w).then(fill).catch(() => {});
   }
+  // the entry is about one production: its own stars, and the play's in a second row; the theatre and city follow it
+  function setLogProd(p, fillPlace) {
+    const w = logState.play; logState.prod = p || null;
+    $("#log-rate-l").textContent = p ? "This production" : "Rating";
+    $("#log-play-row").hidden = !p;
+    if (!logState.touched) {
+      logState.rating = p ? (prodMarks.play === w?.id && prodMarks.mine[p.id]?.rating) || 0 : (myStatus[w?.id]?.rating || 0);
+      const r = $("#log-rate"); r.dataset.value = logState.rating; paintRate(r, logState.rating); $$("input", r).forEach((i) => (i.checked = +i.value === logState.rating));
+    }
+    if (p && fillPlace) {
+      const run = p.runs.find((x) => listingStatus(x.checked, x.from, x.to) && x.venue) || p.runs.find((x) => x.venue) || p.runs[0];
+      if (run) { $("#log-venue").value = venues[run.venue]?.name || ""; $("#log-city").value = places[run.place]?.name || ""; }
+    }
+  }
+  $("#log-prod").addEventListener("change", (e) => { const w = logState.play; if (w) setLogProd(w.productions.find((p) => p.id === e.target.value), true); });
+  $("#log-nodate").addEventListener("click", () => { $("#log-date").value = ""; $("#log-time").value = ""; });
   $("#log-venue").addEventListener("change", () => {
     const w = logState.play; if (!w) return;
     const r = w.productions.flatMap((p) => p.runs).find((x) => venues[x.venue]?.name === $("#log-venue").value);
@@ -2130,13 +2277,18 @@ function billdMain() {
     if (S.kind !== "local") { row.visibility = $("#log-vis").value; try { localStorage.setItem("billd-vis", row.visibility); } catch (e) { /* not kept */ } }
     if (row.seen_on && row.seen_on > localToday()) { note("#log-note", "The date seen can't be in the future.", true); return; }
     if (logState.edit) row.id = logState.edit.id;
-    const prod = row.venue && w.productions.find((p) => p.runs.some((r) => venues[r.venue]?.name === row.venue));
+    const picked = !!logState.prod;
+    // "Not listed, or not sure" means no production; without the picker (no productions loaded), the theatre typed may name one
+    const prod = logState.prod || (!$("#log-prod-f").hidden ? null : row.venue && w.productions.find((p) => p.runs.some((r) => venues[r.venue]?.name === row.venue)));
     if (prod) row.production_id = prod.id;
     $("#log-save").disabled = true;
     try {
       const saved = await S.saveLog(row);
       if (!logState.edit) track("event", row.review ? "review" : "log", w.id);
-      const patch = { seen: true }; if (row.rating) patch.rating = row.rating; if (row.liked) patch.liked = true;
+      // a production chosen: its stars and like are the production's, the second row of stars the play's
+      const patch = { seen: true };
+      if (picked) { if (logState.playRating) patch.rating = logState.playRating; }
+      else { if (row.rating) patch.rating = row.rating; if (row.liked) patch.liked = true; }
       if (row.visibility) patch.visibility = row.visibility;  // the show's rating and marks follow the entry
       const s = await S.setStatus(w.id, patch); if (s) myStatus[w.id] = s;
       if (prod) await S.setProductionStatus(w.id, prod.id, { seen: true, ...(row.rating ? { rating: row.rating } : {}), ...(row.liked ? { liked: true } : {}), ...(row.visibility ? { visibility: row.visibility } : {}) }).catch(() => {});

@@ -1333,8 +1333,27 @@ input:focus, textarea:focus, select:focus { border-bottom-color: var(--gold); ou
   .os-filters .city-pick select { flex: 1; max-width: none; width: 100%; }
   .os-filters input[type="date"] { flex: 1; min-width: 0; }
 }
-/* the iPhone app's swipe back: the arrow that follows the finger from the left edge */
-.swipe-back { position: fixed; left: 0; z-index: 80; width: 40px; height: 40px; border-radius: 50%; pointer-events: none;
-  display: grid; place-items: center; font: 700 28px/1 var(--font-display); color: var(--ink); background: var(--surface);
-  box-shadow: var(--shadow); border: 1px solid var(--line); opacity: 0; }
-.swipe-back.go { background: var(--gold); color: #fff6e6; }
+/* the iPhone app's swipe back: the page follows the finger off to the right (app.js, billdEdgeSwipe) */
+#main.swiping, #foot.swiping { box-shadow: -14px 0 24px -10px rgb(30 15 10 / 0.35); background: var(--bg); will-change: transform; }
+
+/* the members' home: your friends first (app.js, fillCircle) */
+.avs { display: inline-flex; align-items: center; vertical-align: middle; }
+.avs .avatar + .avatar { margin-left: -7px; box-shadow: 0 0 0 2px var(--bg); }
+.circle-h { font-family: var(--font-display); font-size: 19px; color: var(--head); margin: 18px 0 4px; }
+.circle-h:first-child { margin-top: 6px; }
+.circle-sub { margin: 0 0 10px; font-size: 13px; }
+.circle .row-scroll { margin-top: 8px; }
+.circle .cell-meta { min-height: 28px; }
+.circle .cell .ctag { display: inline-block; margin-top: 4px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.circle .cell .ctag.now { color: var(--ok); font-weight: 600; }
+.circle .feed { margin-top: 6px; }
+.circle-empty { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.circle-empty p { margin: 0 0 12px; }
+#play-friends .pf-line { margin: 6px 0; font-size: 14px; line-height: 1.5; }
+
+/* productions: grouped on now, coming soon, past (app.js, prodListHTML); a production's Review button */
+.prods .prod-group { list-style: none; border: 0; padding: 0; margin: 14px 0 2px; }
+.prods .prod-group h3 { font-family: var(--font-display); font-size: 18px; color: var(--head); margin: 0; }
+.prod-acts .pa.rev { font: 600 13px/1 var(--font-ui); color: var(--gold); padding: 4px 6px; }
+.prod-acts .pa.rev:hover { text-decoration: underline; }
+#log-nodate { margin-left: 8px; font-size: 13px; }

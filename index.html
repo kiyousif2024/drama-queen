@@ -229,9 +229,13 @@
   </div>
   <form id="log-form" novalidate>
     <div class="log-grid">
+      <div class="field log-prod-f" id="log-prod-f" hidden>
+        <label for="log-prod">Which production? <span class="opt">(optional)</span></label>
+        <select id="log-prod"></select>
+      </div>
       <div class="field">
-        <label for="log-date">Date seen <span class="opt">and time</span></label>
-        <div class="log-when"><input id="log-date" type="date"><label class="vh" for="log-time">Time (optional)</label><input id="log-time" type="time" step="300"></div>
+        <label for="log-date">Date seen <span class="opt">(optional) and time</span></label>
+        <div class="log-when"><input id="log-date" type="date"><label class="vh" for="log-time">Time (optional)</label><input id="log-time" type="time" step="300"><button class="linkbtn" type="button" id="log-nodate">No date</button></div>
       </div>
       <div class="field">
         <label for="log-venue">Theatre <span class="opt">(optional)</span></label>
@@ -250,6 +254,12 @@
         <div class="rate big" id="log-rate" data-rate="0"></div>
       </div>
       <button type="button" class="like-toggle" id="log-like" aria-pressed="false"><span class="heart" aria-hidden="true">♥</span> Like</button>
+    </div>
+    <div class="log-row" id="log-play-row" hidden>
+      <div class="field">
+        <span class="label" id="log-prate-l">The play itself <span class="opt">(the writing, in any staging)</span></span>
+        <div class="rate big" id="log-prate" data-rate="0"></div>
+      </div>
     </div>
     <div class="field">
       <label for="log-review">Review <span class="opt">(optional)</span></label>

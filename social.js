@@ -143,6 +143,8 @@
       async follow() { throw err("Following members needs an account.", "no_server"); },
       async following() { return []; },
       async followers() { return []; },
+      async friendsMarks() { return []; },
+      async friendsForPlay() { return []; },
       async playStats(playId) {
         const s = db.status[playId]; const hist = Array(10).fill(0);
         if (s?.rating) hist[s.rating - 1] = 1;
@@ -687,6 +689,23 @@
       },
       async followers(userId) {
         return check(await sb.from("follows").select("profile:profiles!follower(id,username,display_name,avatar_url)").eq("followee", userId)).map((r) => r.profile);
+      },
+      // what the people the member follows have seen, rated, liked or want to see (the home page's friends section);
+      // their friends-only marks are readable too (can_see in supabase/schema.sql)
+      async friendsMarks(limit = 600) {
+        if (!uid) return [];
+        const ids = check(await sb.from("follows").select("followee").eq("follower", uid)).map((r) => r.followee);
+        if (!ids.length) return [];
+        return check(await sb.from("play_status").select(`play_id,seen,liked,want,rating,updated_at,user_id,${PROFILE}`)
+          .in("user_id", ids).or("seen.eq.true,want.eq.true").order("updated_at", { ascending: false }).limit(limit));
+      },
+      // the same for one play (its page: "Friends who want to see this")
+      async friendsForPlay(playId) {
+        if (!uid) return [];
+        const ids = check(await sb.from("follows").select("followee").eq("follower", uid)).map((r) => r.followee);
+        if (!ids.length) return [];
+        return check(await sb.from("play_status").select(`play_id,seen,liked,want,rating,updated_at,user_id,${PROFILE}`)
+          .eq("play_id", playId).in("user_id", ids).or("seen.eq.true,want.eq.true"));
       },
       async playStats(playId) {
         const r = check(await sb.from("play_stats").select("*").eq("play_id", playId).maybeSingle());
